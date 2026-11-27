@@ -1,0 +1,118 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'java'
+}
+
+group = rootProject.group
+version = rootProject.version
+
+base {
+    archivesName = 'eaglepad-bta'
+}
+
+description = 'EaglePad Babric integration for Better Than Adventure 8.0.1.'
+
+def btaVersion = '8.0.1'
+def btaLoaderVersion = '0.18.4-bta.11'
+def btaJavaVersion = 17
+def lwjglVersion = '3.3.3'
+
+repositories {
+    mavenCentral()
+
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+
+    maven {
+        name = 'Signalum Infrastructure'
+        url = 'https://maven.thesignalumproject.net/infrastructure'
+    }
+
+    maven {
+        name = 'Signalum Releases'
+        url = 'https://maven.thesignalumproject.net/releases'
+    }
+
+    maven {
+        name = 'Signalum Nightly'
+        url = 'https://maven.thesignalumproject.net/nightly'
+    }
+
+    maven {
+        name = 'Signalum Mirror'
+        url = 'https://maven.danygames2014.net/signalum'
+    }
+
+    ivy {
+        name = 'BTA Client'
+        url = 'https://downloads.betterthanadventure.net/bta-client/release/'
+        patternLayout {
+            artifact('v[revision]/client.jar')
+        }
+        metadataSources {
+            artifact()
+        }
+    }
+
+    maven {
+        name = "GlassLauncherBabric"
+        url = "https://maven.glass-launcher.net/babric/"
+    }
+}
+
+loom {
+    customMinecraftMetadata.set(
+        "https://downloads.betterthanadventure.net/bta-client/release/v${btaVersion}/manifest.json"
+    )
+}
+
+dependencies {
+    minecraft("::${btaVersion}")
+
+    implementation "net.fabricmc:fabric-loader:${btaLoaderVersion}"
+    implementation project(':common')
+
+    compileOnly "org.lwjgl:lwjgl:${lwjglVersion}"
+    compileOnly "org.lwjgl:lwjgl-glfw:${lwjglVersion}"
+    compileOnly 'org.slf4j:slf4j-api:2.0.17'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = btaJavaVersion
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.properties(
+        version: project.version,
+        fabricloader: btaLoaderVersion,
+        java: btaJavaVersion
+    )
+
+    filesMatching('fabric.mod.json') {
+        expand(
+            version: project.version,
+            fabricloader: btaLoaderVersion,
+            java: btaJavaVersion
+        )
+    }
+}
+
+tasks.named('jar') {
+    dependsOn ':common:classes'
+
+    from(project(':common').layout.buildDirectory.dir('classes/java/main'))
+    from(project(':common').layout.buildDirectory.dir('resources/main'))
+
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_eaglepad" }
+    }
+}

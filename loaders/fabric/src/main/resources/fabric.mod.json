@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "eaglepad",
+  "version": "${version}",
+  "name": "EaglePad",
+  "description": "Controller support for Minecraft Java Edition, with a focus on Nintendo Switch controllers.",
+  "authors": ["The Nerds Society"],
+  "contact": {
+    "sources": "https://github.com/athomps34devices-cell/EaglePad"
+  },
+  "license": "MIT",
+  "icon": "assets/eaglepad/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["org.nerdssociety.eaglepad.EaglePadClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

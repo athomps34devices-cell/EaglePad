@@ -1,0 +1,19 @@
+license="MIT"
+[[mods]]
+modId="eaglepad_neoforge"
+version="${mod_version}"
+displayName="EaglePad (NeoForge)"
+authors="The Nerds Society"
+description='''Controller detection and input foundation for Minecraft.'''
+[[dependencies.eaglepad_neoforge]]
+modId="neoforge"
+type="required"
+versionRange="[26.3.0.113,)"
+ordering="NONE"
+side="CLIENT"
+[[dependencies.eaglepad_neoforge]]
+modId="minecraft"
+type="required"
+versionRange="[26.3]"
+ordering="NONE"
+side="CLIENT"

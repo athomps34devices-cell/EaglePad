@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[66,)"
+license="MIT"
+[[mods]]
+modId="eaglepad_forge"
+version="${file.jarVersion}"
+displayName="EaglePad (Forge)"
+authors="The Nerds Society"
+description='''Controller detection and input foundation for Minecraft.'''
+[[dependencies.eaglepad_forge]]
+modId="forge"
+type="required"
+versionRange="[66.1.9,)"
+ordering="NONE"
+side="CLIENT"
+[[dependencies.eaglepad_forge]]
+modId="minecraft"
+type="required"
+versionRange="[26.3,26.4)"
+ordering="NONE"
+side="CLIENT"

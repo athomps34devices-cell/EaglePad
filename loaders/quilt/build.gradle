@@ -1,0 +1,62 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+    archivesName = 'eaglepad-quilt'
+}
+
+repositories {
+    maven {
+        url = 'https://maven.quiltmc.org/repository/release'
+    }
+
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "org.quiltmc:quilt-loader:0.30.2"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation project(':common')
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        eaglepad_quilt {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    from project(':common').sourceSets.main.output
+
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_eaglepad" }
+    }
+}

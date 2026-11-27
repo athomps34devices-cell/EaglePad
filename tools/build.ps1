@@ -2,12 +2,11 @@ $ErrorActionPreference = "Stop"
 
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 $ToolsRoot = Join-Path $ProjectRoot ".tools"
-
 $JavaRoot = Join-Path $ToolsRoot "jdk-25"
 $GradleVersion = "9.9.1"
 $GradleRoot = Join-Path $ToolsRoot "gradle-$GradleVersion"
-
 $GradleExe = Join-Path $GradleRoot "bin\gradle.bat"
+$CommandPrompt = $env:ComSpec
 
 function Find-JavaHome {
     if (Test-Path $JavaRoot) {
@@ -47,16 +46,14 @@ if (-not $JavaHome) {
 }
 
 $env:JAVA_HOME = $JavaHome
-$env:PATH = (Join-Path $JavaHome "bin") + ";" + $env:PATH
+$env:Path = (Join-Path $JavaHome "bin") + ";" + $env:Path
 
 if (-not (Test-Path $GradleExe)) {
     Write-Host "[EaglePad] Downloading Gradle $GradleVersion..."
 
     $GradleZip = Join-Path $ToolsRoot "gradle-$GradleVersion-bin.zip"
 
-    Invoke-WebRequest `
-        -Uri "https://services.gradle.org/distributions/gradle-$GradleVersion-bin.zip" `
-        -OutFile $GradleZip
+    Invoke-WebRequest -Uri "https://services.gradle.org/distributions/gradle-$GradleVersion-bin.zip" -OutFile $GradleZip
 
     Expand-Archive -Path $GradleZip -DestinationPath $ToolsRoot -Force
     Remove-Item $GradleZip -Force
@@ -67,22 +64,47 @@ if (-not (Test-Path $GradleExe)) {
 }
 
 Write-Host ""
-Write-Host "========== EAGLEPAD BUILD ==========" -ForegroundColor Cyan
+Write-Host "========== EAGLEPAD v1.0-pre-1 MULTI-LOADER BUILD ==========" -ForegroundColor Cyan
 Write-Host "Java: $JavaHome"
 Write-Host "Gradle: $GradleVersion"
 
-& (Join-Path $JavaHome "bin\java.exe") -version
+Write-Host ""
+Write-Host "[EaglePad] Checking Java version..."
+
+$JavaExe = Join-Path $JavaHome "bin\java.exe"
+& $CommandPrompt /d /c "`"$JavaExe`" -version 2>&1"
+
+if ($LASTEXITCODE -ne 0) {
+    throw "Java version check failed."
+}
 
 Push-Location $ProjectRoot
 
 try {
     Write-Host ""
-    Write-Host "[EaglePad] Compiling project..."
+    Write-Host "[EaglePad] Stopping existing Gradle daemons..."
+    & $CommandPrompt /d /c "`"$GradleExe`" --stop"
 
-    & $GradleExe --no-daemon --no-configuration-cache build
+    Write-Host ""
+    Write-Host "[EaglePad] Building seven loaders in the main Gradle build..."
+    Write-Host "[EaglePad] Parallel execution disabled."
+    Write-Host "[EaglePad] Existing build outputs will be reused where possible."
+    Write-Host ""
 
+    & $CommandPrompt /d /c "`"$GradleExe`" --no-daemon --no-parallel --no-configuration-cache build 2>&1"
+
+    $GradleExitCode = $LASTEXITCODE
+
+    if ($GradleExitCode -ne 0) {
+        throw "Main Gradle build failed with exit code $GradleExitCode"
+    }
+
+    Write-Host ""
+    Write-Host "[EaglePad] Building NilLoader separately with its compatible Gradle/JDK setup..."
+    $NilBuildScript = Join-Path $ProjectRoot "loaders\nilloader-standalone\build-nilloader.ps1"
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $NilBuildScript
     if ($LASTEXITCODE -ne 0) {
-        throw "Gradle build failed with exit code $LASTEXITCODE"
+        throw "NilLoader standalone build failed."
     }
 }
 finally {
@@ -90,21 +112,35 @@ finally {
 }
 
 Write-Host ""
-Write-Host "BUILD COMPLETE" -ForegroundColor Green
+Write-Host "========== BUILD ARTIFACTS ==========" -ForegroundColor Cyan
 
-$VersionLine = Select-String `
-    -Path (Join-Path $ProjectRoot "gradle.properties") `
-    -Pattern '^mod_version='
+$LoaderDirectories = @(
+    "fabric",
+    "forge",
+    "neoforge",
+    "quilt",
+    "liteloader",
+    "ornithe",
+    "bta",
+    "nilloader-standalone"
+)
 
-if ($VersionLine) {
-    $ModVersion = $VersionLine.Line.Split('=')[1].Trim()
-    $Jar = Join-Path $ProjectRoot "build\libs\eaglepad-$ModVersion.jar"
+foreach ($Loader in $LoaderDirectories) {
+    $OutputDirectory = Join-Path $ProjectRoot "loaders\$Loader\build\libs"
 
-    if (Test-Path $Jar) {
-        Write-Host "Mod JAR: $Jar" -ForegroundColor Green
-        Get-Item $Jar | Format-List FullName, Length
-    }
-    else {
-        Write-Warning "Build succeeded, but expected JAR was not found: $Jar"
+    if (Test-Path $OutputDirectory) {
+        $Artifacts = Get-ChildItem $OutputDirectory -File |
+            Where-Object { $_.Extension -in @(".jar", ".litemod") }
+
+        if ($Artifacts) {
+            Write-Host ""
+            Write-Host "$($Loader.ToUpper()) ARTIFACTS" -ForegroundColor Cyan
+            $Artifacts | Format-Table Name, Length
+        }
     }
 }
+
+Write-Host ""
+Write-Host "BUILD COMPLETE" -ForegroundColor Green
+Write-Host "Compilation and packaging do not replace in-game testing."
+Write-Host "See BUILD_STATUS.md for adapter verification status."

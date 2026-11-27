@@ -25,6 +25,8 @@ tools/java/
 logs/
 hs_err_pid*
 crash-reports/
+*.zip
+*.txt
 
 # Temporary files
 *.tmp
@@ -51,3 +53,16 @@ secrets/
 *.key
 *.p12
 *.pfx
+
+# Finished .jar files
+versions/
+versions/alpha/
+versions/beta/
+versions/release/
+versions/sources/
+
+# Compiler output
+**/bin/
+
+# Eclipse and Buildship settings
+.settings/

@@ -1,0 +1,74 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+    id 'ploceus' version '1.19-SNAPSHOT'
+}
+
+group = rootProject.group
+version = rootProject.version
+
+base {
+    archivesName = 'eaglepad-ornithe'
+}
+
+description = 'EaglePad Ornithe integration for Minecraft 1.14.4.'
+
+repositories {
+    mavenCentral()
+
+    maven {
+        name = 'Ornithe Releases'
+        url = 'https://maven.ornithemc.net/releases'
+    }
+
+    maven {
+        name = 'Ornithe Snapshots'
+        url = 'https://maven.ornithemc.net/snapshots'
+    }
+}
+
+def ornitheMinecraftVersion = '1.14.4'
+def ornitheLoaderVersion = '0.17.3'
+def featherBuild = 1
+def oslVersion = '0.21.0'
+
+dependencies {
+    minecraft "com.mojang:minecraft:${ornitheMinecraftVersion}"
+    modImplementation "net.fabricmc:fabric-loader:${ornitheLoaderVersion}"
+
+    mappings "net.ornithemc:feather-gen2:${ornitheMinecraftVersion}+build.${featherBuild}:v2"
+
+    ploceus.dependOsl(oslVersion)
+
+    implementation project(':common')
+
+    compileOnly 'org.lwjgl:lwjgl:3.2.2'
+    compileOnly 'org.lwjgl:lwjgl-glfw:3.2.2'
+}
+
+processResources {
+    inputs.property 'version', project.version
+
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+java {
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('jar') {
+    dependsOn ':common:classes'
+
+    from(project(':common').layout.buildDirectory.dir('classes/java/main'))
+    from(project(':common').layout.buildDirectory.dir('resources/main'))
+
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_eaglepad" }
+    }
+}

@@ -1,0 +1,58 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '7.0.40'
+}
+
+apply plugin: 'java'
+
+base {
+    archivesName = 'eaglepad-forge'
+}
+
+group = rootProject.group
+version = rootProject.version
+
+minecraft.mavenizer(repositories)
+
+repositories {
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+    withSourcesJar()
+}
+
+dependencies {
+    implementation minecraft.dependency('net.minecraftforge:forge:26.3-66.1.9')
+    implementation project(':common')
+
+    implementation platform('org.lwjgl:lwjgl-bom:3.4.0')
+    implementation 'org.lwjgl:lwjgl-sdl'
+    implementation 'org.slf4j:slf4j-api:2.0.17'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+    options.compilerArgs.removeAll { it.startsWith('-Xlint') }
+    options.compilerArgs.add('-Xlint:all')
+}
+
+jar {
+    from project(':common').sourceSets.main.output
+
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_eaglepad" }
+    }
+
+    manifest {
+        attributes(
+            'Specification-Title': 'EaglePad',
+            'Implementation-Version': project.version
+        )
+    }
+}

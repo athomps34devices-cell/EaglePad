@@ -1,0 +1,45 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+version = rootProject.version
+group = rootProject.group
+base { archivesName = 'eaglepad-neoforge' }
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+neoForge {
+    version = '26.3.0.113'
+    runs {
+        client { client() }
+    }
+    mods {
+        eaglepad_neoforge { sourceSet(sourceSets.main) }
+    }
+}
+
+dependencies { implementation project(':common') }
+
+sourceSets.main.resources.srcDir 'src/main/templates'
+
+tasks.withType(ProcessResources).configureEach {
+    inputs.property 'mod_version', project.version
+
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand 'mod_version': project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+tasks.named('jar') {
+    from project(':common').sourceSets.main.output
+    from(rootProject.file('LICENSE')) { rename { "${it}_eaglepad" } }
+}

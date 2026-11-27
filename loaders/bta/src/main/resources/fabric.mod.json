@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "eaglepad_bta",
+  "version": "${version}",
+  "name": "EaglePad",
+  "description": "Controller support for Better Than Adventure 8.0.1.",
+  "authors": ["The Nerds Society"],
+  "contact": {
+    "sources": "https://github.com/athomps34devices-cell/EaglePad"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "org.nerdssociety.eaglepad.BtaEaglePadClient"
+    ]
+  },
+  "mixins": [
+    "eaglepad_bta.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${fabricloader}",
+    "minecraft": "*",
+    "java": ">=${java}"
+  }
+}

@@ -1,0 +1,106 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'EaglePad LiteLoader integration for Minecraft 1.12.2.'
+
+base {
+    archivesName = 'eaglepad-liteloader'
+}
+
+repositories {
+    mavenCentral()
+
+    maven {
+        name = 'Minecraft Libraries'
+        url = 'https://libraries.minecraft.net/'
+    }
+}
+
+def minecraftClientJar = layout.projectDirectory.file('libs/minecraft-1.12.2-client.jar').asFile
+def minecraftClientSha1 = '0f275bc1547d01fa5f56ba34bdc87d981ee12daf'
+
+tasks.register('downloadMinecraftClientJar') {
+    outputs.file minecraftClientJar
+    outputs.upToDateWhen { false }
+
+    doLast {
+        def actualSha1 = minecraftClientJar.exists()
+            ? java.security.MessageDigest.getInstance('SHA-1')
+                .digest(minecraftClientJar.bytes).encodeHex().toString()
+            : ''
+
+        if (actualSha1 != minecraftClientSha1) {
+            minecraftClientJar.parentFile.mkdirs()
+            if (minecraftClientJar.exists()) {
+                minecraftClientJar.delete()
+            }
+
+            def clientUrl = new URL(
+                'https://piston-data.mojang.com/v1/objects/'
+                    + minecraftClientSha1
+                    + '/client.jar'
+            )
+
+            clientUrl.withInputStream { input ->
+                minecraftClientJar.withOutputStream { output ->
+                    output << input
+                }
+            }
+
+            actualSha1 = java.security.MessageDigest.getInstance('SHA-1')
+                .digest(minecraftClientJar.bytes).encodeHex().toString()
+
+            if (actualSha1 != minecraftClientSha1) {
+                minecraftClientJar.delete()
+                throw new GradleException('Minecraft 1.12.2 client JAR failed SHA-1 verification.')
+            }
+        }
+    }
+}
+
+dependencies {
+    api project(':common')
+
+    compileOnly files(
+        'libs/liteloader-1.12.2-SNAPSHOT.jar',
+        minecraftClientJar
+    )
+
+    compileOnly 'org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209'
+}
+
+tasks.named('compileJava') {
+    dependsOn 'downloadMinecraftClientJar'
+}
+
+java {
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+
+    filesMatching('litemod.json') {
+        expand 'version': project.version
+    }
+}
+
+tasks.named('jar') {
+    dependsOn ':common:classes'
+
+    archiveExtension = 'litemod'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    from(project(':common').layout.buildDirectory.dir('classes/java/main'))
+    from(project(':common').layout.buildDirectory.dir('resources/main'))
+
+    from(rootProject.file('LICENSE')) {
+        rename { "${it}_eaglepad" }
+    }
+}

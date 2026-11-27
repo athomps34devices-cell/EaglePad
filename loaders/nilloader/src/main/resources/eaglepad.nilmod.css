@@ -1,0 +1,10 @@
+@nilmod {
+    name: "EaglePad";
+    description: "Controller support for Minecraft 1.4.7 through NilLoader.";
+    authors: "The Nerds Society";
+    version: "${version}";
+}
+
+entrypoints {
+    premain: "org.nerdssociety.eaglepad.nilloader.EaglePadNilPremain";
+}

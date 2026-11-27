@@ -1,0 +1,70 @@
+plugins {
+    id 'com.unascribed.nilgradle' version '1.4.4'
+    id 'java-library'
+}
+
+group = 'org.nerdssociety.eaglepad'
+version = 'v1.0-pre-1'
+
+base {
+    archivesName = 'eaglepad-nilloader'
+}
+
+description = 'EaglePad NilLoader integration for Minecraft 1.4.7.'
+
+repositories {
+    maven { name = 'NilLoader'; url = 'https://repo.sleeping.town' }
+    maven { name = 'Fabric'; url = 'https://maven.fabricmc.net' }
+    maven {
+        name = 'MinecraftLibraries'
+        url = 'https://libraries.minecraft.net/'
+    }
+    mavenCentral()
+}
+
+nil {
+    id 'eaglepad'
+    standalone true
+}
+
+dependencies {
+    loader 'com.unascribed:nilloader:1.3.4'
+    game nil.minecraft('1.4.7', 'client')
+    compileOnly 'org.lwjgl.lwjgl:lwjgl:2.9.4-nightly-20150209'
+}
+
+mappings {
+    work nil.mcpArchive('1.4.7', '726a')
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = [
+                '../nilloader/src/main/java',
+                '../../common/src/main/java'
+            ]
+        }
+        resources {
+            srcDirs = ['../nilloader/src/main/resources', '../../common/src/main/resources']
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('eaglepad.nilmod.css') {
+        expand version: project.version
+    }
+}
+
+tasks.named('jar') {
+    from(rootProject.file('../../LICENSE')) {
+        rename { "${it}_eaglepad" }
+    }
+}

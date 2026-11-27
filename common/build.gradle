@@ -1,0 +1,16 @@
+plugins {
+    id 'java-library'
+}
+
+description = 'Minecraft-independent EaglePad controller engine and API.'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 8
+    options.encoding = 'UTF-8'
+}

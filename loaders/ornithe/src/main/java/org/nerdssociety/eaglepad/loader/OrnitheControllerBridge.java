@@ -1,0 +1,11 @@
+package org.nerdssociety.eaglepad.loader;
+
+import org.nerdssociety.eaglepad.controller.ControllerManager;
+import org.nerdssociety.eaglepad.integration.ControllerInputSink;
+import org.nerdssociety.eaglepad.integration.ControllerIntegration;
+
+public final class OrnitheControllerBridge extends ControllerIntegration {
+    public OrnitheControllerBridge(ControllerManager manager, ControllerInputSink inputSink) {
+        super(manager, inputSink);
+    }
+}

@@ -1,0 +1,8 @@
+{
+    "mcversion": "1.12.2",
+    "name": "EaglePad",
+    "revision": 1,
+    "version": "${version}",
+    "author": "The Nerds Society",
+    "description": "Controller support for Minecraft 1.12.2."
+}
