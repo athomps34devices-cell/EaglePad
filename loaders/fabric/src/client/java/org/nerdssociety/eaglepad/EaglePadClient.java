@@ -1,14 +1,15 @@
 package org.nerdssociety.eaglepad;
 
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import org.nerdssociety.eaglepad.backend.sdl.SdlControllerBackend;
 import org.nerdssociety.eaglepad.controller.Controller;
 import org.nerdssociety.eaglepad.controller.ControllerListener;
 import org.nerdssociety.eaglepad.controller.ControllerManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 public final class EaglePadClient implements ClientModInitializer {
     public static final String MOD_ID = "eaglepad";
@@ -19,6 +20,8 @@ public final class EaglePadClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         LOGGER.info("EaglePad Fabric integration initialized.");
+
+        EaglePadKeyBindings.register();
 
         controllerManager = new ControllerManager(
             new SdlControllerBackend(),
@@ -47,9 +50,15 @@ public final class EaglePadClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
             try {
                 controllerManager.initialize();
-                LOGGER.info("EaglePad controller engine started using {}.", controllerManager.getBackendName());
+                LOGGER.info(
+                    "EaglePad controller engine started using {}.",
+                    controllerManager.getBackendName()
+                );
             } catch (Exception exception) {
-                LOGGER.error("EaglePad could not start controller detection.", exception);
+                LOGGER.error(
+                    "EaglePad could not start controller detection.",
+                    exception
+                );
             }
         });
 
@@ -57,11 +66,18 @@ public final class EaglePadClient implements ClientModInitializer {
             try {
                 controllerManager.tick();
             } catch (Exception exception) {
-                LOGGER.error("EaglePad controller polling failed; stopping the controller engine.", exception);
+                LOGGER.error(
+                    "EaglePad controller polling failed; stopping the controller engine.",
+                    exception
+                );
+
                 try {
                     controllerManager.shutdown();
                 } catch (Exception shutdownException) {
-                    LOGGER.error("EaglePad could not shut down the controller engine cleanly.", shutdownException);
+                    LOGGER.error(
+                        "EaglePad could not shut down the controller engine cleanly.",
+                        shutdownException
+                    );
                 }
             }
         });
@@ -71,7 +87,10 @@ public final class EaglePadClient implements ClientModInitializer {
                 controllerManager.shutdown();
                 LOGGER.info("EaglePad controller engine stopped.");
             } catch (Exception exception) {
-                LOGGER.error("EaglePad could not shut down the controller engine cleanly.", exception);
+                LOGGER.error(
+                    "EaglePad could not shut down the controller engine cleanly.",
+                    exception
+                );
             }
         });
     }

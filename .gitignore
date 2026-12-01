@@ -66,3 +66,6 @@ versions/sources/
 
 # Eclipse and Buildship settings
 .settings/
+
+# Fabric development instance
+/loaders/fabric/run/
